@@ -2,6 +2,11 @@
 import vuetify, { transformAssetUrls } from "vite-plugin-vuetify";
 
 export default defineNuxtConfig({
+  runtimeConfig: {
+    public: {
+      apiBase: process.env.NUXT_PUBLIC_API_URL || 'http://localhost:8000/api/'
+    }
+  },
   compatibilityDate: "2024-04-03",
   devtools: {
     enabled: true,
@@ -17,48 +22,48 @@ export default defineNuxtConfig({
       viewport: "width=device-width, initial-scale=1",
     },
   },
-  build: {
-    transpile: ["vuetify"],
-  },
+  
 
   css: [
-    'vuetify/styles',
+    "vuetify/styles",
     // 'material-design-icons-iconfont/dist/material-design-icons.css',
-    'highlight.js/styles/panda-syntax-dark.css',
-],
+    "highlight.js/styles/panda-syntax-dark.css",
+  ],
 
   vite: {
     vue: {
+      customElement: true,
       template: {
         transformAssetUrls,
       },
     },
+    vueJsx: {
+      mergeProps: true
+    }
   },
-
-  modules: [
-    (_options, nuxt) => {
-      nuxt.hooks.hook("vite:extendConfig", (config) => {
-        // @ts-expect-error
-        config.plugins.push(vuetify({ autoImport: true }));
-      });
+  modules: ["@nuxtjs/i18n", "@nuxtjs/color-mode", "@pinia/nuxt", "pinia-plugin-persistedstate/nuxt"],
+  hooks: {
+    'vite:extendConfig': (config) => {
+      config.plugins!.push(vuetify())
     },
-    "@nuxtjs/i18n",
-    "@nuxtjs/color-mode",
-  ],
+  },
+  build: {
+    transpile: ["vuetify"],
+  },
   i18n: {
     strategy: "no_prefix",
     locales: [
       {
         code: "en",
-        iso: "en-US",
+        language: "en-US",
         name: "English",
-        file: "en-US.json",
+        file: "en.json",
       },
       {
         code: "jp",
-        iso: "ja-JP",
+        language: "ja-JP",
         name: "日本語",
-        file: "ja-JP.json",
+        file: "ja.json",
       },
     ],
     lazy: true,
