@@ -10,6 +10,10 @@ const messageQueue = []
 const frugalMode = ref(true)
 let isProcessingQueue = false
 
+import { useUserStore } from "../stores/user";
+const userStore = useUserStore()
+const token = userStore.user.access_token
+
 const props = defineProps({
   conversation: {
     type: Object,
@@ -84,13 +88,14 @@ const fetchReply = async (message) => {
     frugalMode: frugalMode.value
   }, webSearchParams)
 
-  try {
+  try {    
     await fetchEventSource('http://localhost:8000/api/conversation/', {
       signal: ctrl.signal,
       method: 'POST',
       headers: {
         'accept': 'application/json',
         'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
       },
       body: JSON.stringify(data),
       openWhenHidden: true,
@@ -327,7 +332,6 @@ onNuxtReady(() => {
             </template>
           </v-dialog>
         </div>
-
       </v-toolbar>
     </div>
   </v-footer>
