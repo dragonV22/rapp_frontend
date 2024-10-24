@@ -66,7 +66,6 @@
 <script setup>
 import { ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { useUser } from "~/composables/states";
 import { useAuthStore } from "@/stores/auth";
 import { useUserStore } from "@/stores/user";
 

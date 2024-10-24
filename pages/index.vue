@@ -1,64 +1,68 @@
-<script setup>
+<script setup lang="ts">
 definePageMeta({
   middleware: ["auth"],
-  path: '/:id?',
-  keepalive: true
-})
+  path: "/:id?",
+  keepalive: true,
+});
 
-const { $i18n } = useNuxtApp()
-const runtimeConfig = useRuntimeConfig()
-const drawer = useDrawer()
-const route = useRoute()
-const conversation = ref(getDefaultConversationData())
+import { useUserStore } from "../stores/user";
+const userStore = useUserStore();
+const token = userStore.user.access_token;
+
+const { $i18n } = useNuxtApp();
+const runtimeConfig = useRuntimeConfig();
+const drawer = useDrawer();
+const route = useRoute();
+const conversation = ref(getDefaultConversationData());
 
 const loadConversation = async () => {
-  const { data, error } = await useAuthFetch('http://localhost:8000/api/chat/conversations/' + route.params.id)
-  if (!error.value) {
-    conversation.value = Object.assign(conversation.value, data.value)
+  const { data, error } = await useLoadConversation(route.params.id)
+  if (!error) {
+    conversation.value = Object.assign(conversation.value, data);
   }
-}
+};
 
 const loadMessage = async () => {
-  const { data, error } = await useAuthFetch('http://localhost:8000/api/chat/messages/?conversationId=' + route.params.id)
-  if (!error.value) {
-    conversation.value.messages = data.value
-    conversation.value.id = route.params.id
+  const { data, error } = await useLoadMessage(route.params.id)
+  if (!error) {
+    conversation.value.messages = data;
+    conversation.value.id = route.params.id;
   }
-}
+};
 
 const createNewConversation = () => {
-  if (route.path !== '/') {
-    return navigateTo('/?new')
+  if (route.path !== "/") {
+    return navigateTo("/?new");
   }
   conversation.value = Object.assign(getDefaultConversationData(), {
-    topic: $i18n.t('newConversation')
-  })
-}
-
+    topic: $i18n.t("newConversation"),
+  });
+};
 
 onMounted(async () => {
   if (route.params.id) {
-    conversation.value.loadingMessages = true
-    await loadConversation()
-    await loadMessage()
-    conversation.value.loadingMessages = false
+    conversation.value.loadingMessages = true;
+    await loadConversation();
+    await loadMessage();
+    // await useLoadConversation(route.params.id)
+    conversation.value.loadingMessages = false;
   }
-})
-
+});
 
 const navTitle = computed(() => {
   if (conversation.value && conversation.value.topic !== null) {
-    return conversation.value.topic === '' ? $i18n.t('defaultConversationTitle') : conversation.value.topic
+    return conversation.value.topic === ""
+      ? $i18n.t("defaultConversationTitle")
+      : conversation.value.topic;
   }
-  return runtimeConfig.public.appName
-})
+  return runtimeConfig.public.appName;
+});
 
 onActivated(async () => {
-  if (route.path === '/' && route.query.new !== undefined) {
-    createNewConversation()
+  if (route.path === "/" && route.query.new !== undefined) {
+    createNewConversation();
   }
-})
-
+});
 </script>
 
 <template>
@@ -70,19 +74,18 @@ onActivated(async () => {
     <v-spacer></v-spacer>
 
     <v-btn
-        :title="$t('newConversation')"
-        icon="add"
-        @click="createNewConversation"
-        class="d-md-none ma-3"
+      :title="$t('newConversation')"
+      icon="add"
+      @click="createNewConversation"
+      class="d-md-none ma-3"
     ></v-btn>
     <v-btn
-        variant="outlined"
-        class="text-none d-none d-md-block"
-        @click="createNewConversation"
+      variant="outlined"
+      class="text-none d-none d-md-block"
+      @click="createNewConversation"
     >
-      {{ $t('newConversation') }}
+      {{ $t("newConversation") }}
     </v-btn>
-
   </v-app-bar>
 
   <v-main>

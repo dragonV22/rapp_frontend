@@ -1,3 +1,10 @@
+import { useAuthStore } from "../stores/auth";
+import { useUserStore } from "../stores/user";
+const getAccessToken = () => {
+  const userStore = useUserStore();
+  return userStore.user.access_token;
+};
+
 export const getDefaultConversationData = () => {
   const { $i18n } = useNuxtApp();
   return {
@@ -6,16 +13,6 @@ export const getDefaultConversationData = () => {
     messages: [],
     loadingMessages: false,
   };
-};
-
-export const getConversations = async () => {
-  const { data, error } = await useAuthFetch(
-    "http://localhost:8000/api/chat/conversations/"
-  );
-  if (!error.value) {
-    return data.value;
-  }
-  return [];
 };
 
 export const addConversation = (conversation) => {
@@ -30,6 +27,11 @@ export const genTitle = async (conversationId) => {
     "http://localhost:8000/api/gen_title/",
     {
       method: "POST",
+      headers: { 
+        accept: "application/json",
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${getAccessToken()}`,
+      },
       body: {
         conversationId: conversationId,
         prompt: $i18n.t("genTitlePrompt"),
