@@ -1,7 +1,8 @@
-<script setup>
+<script setup lang="ts">
 import { useDisplay } from "vuetify";
-import { useDrawer } from "../composables/states";
+// import { useDrawer } from "../composables/states";
 import { useUserStore } from "../stores/user";
+import {useAuthStore} from "../stores/auth";
 
 const route = useRoute();
 const { $i18n, $settings } = useNuxtApp();
@@ -12,7 +13,6 @@ const drawerPermanent = computed(() => {
 });
 const userStore = useUserStore();
 const user = userStore.user;
-const access_token = userStore.user.token;
 
 const themes = ref([
   { title: $i18n.t("lightMode"), value: "light" },
@@ -38,20 +38,16 @@ const deletingConversationIndex = ref(false);
 
 const editConversation = (index) => {
   editingConversation.value = conversations.value[index];
+  
 };
 
 const updateConversation = async (index) => {
   editingConversation.value.updating = true;
-  const { data, error } = await useAuthFetch(
-    `http://localhost:8000/api/chat/conversations/${editingConversation.value.id}/`,
-    {
-      method: "PUT",
-      body: JSON.stringify({
-        topic: editingConversation.value.topic,
-      }),
-    }
+  const { data, error } = await await useUpdateConverstaion(
+    editingConversation.value.id,
+    editingConversation.value.topic,
   );
-  if (!error.value) {
+  if (!error) {
     editingConversation.value.updating = false;
     conversations.value[index] = editingConversation.value;
   }
@@ -61,14 +57,9 @@ const updateConversation = async (index) => {
 
 const deleteConversation = async (index) => {
   deletingConversationIndex.value = index;
-  const { data, error } = await useAuthFetch(
-    `http://localhost:8000/api/chat/conversations/${conversations.value[index].id}/`,
-    {
-      method: "DELETE",
-    }
-  );
+  const { data, error } = await useDeleteConversation(conversations.value[index].id)
   deletingConversationIndex.value = null;
-  if (!error.value) {
+  if (!error) {
     const deletingConversation = conversations.value[index];
     conversations.value.splice(index, 1);
     if (
@@ -88,20 +79,11 @@ const showSnackbar = (text) => {
 };
 
 const loadMessage = async (conversation_id) => {
-  const { data, error } = await useAuthFetch(
-    `http://localhost:8000/api/chat/messages/?conversationId=${conversation_id}`,
-    {
-      headers: {
-        accept: "application/json",
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${access_token}`,
-      },
-    }
-  );
-  if (!error.value) {
-    return data.value;
+  const { data, error } = await useLoadMessage(conversation_id)
+  if (!error) {
+    return data;
   }
-  return error.value;
+  return error;
 };
 
 const exportConversation = async (index) => {
@@ -154,21 +136,9 @@ const importConversation = async () => {
   }
   let new_conversation_ids = [];
   try {
-    const { data, error } = await useAuthFetch(
-      "http://localhost:8000/api/upload_conversations/",
-      {
-        method: "POST",
-        headers: {
-          accept: "application/json",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          imports: imports,
-        }),
-      }
-    );
-    if (!error.value) {
-      new_conversation_ids = data.value;
+    const { data, error } = await useUploadConversations(imports)
+    if (!error) {
+      new_conversation_ids = data;
       loadConversations();
     } else {
       console.log(err);
@@ -182,13 +152,8 @@ const importConversation = async () => {
 
 const clearConversations = async () => {
   deletingConversations.value = true;
-  const { data, error } = await useAuthFetch(
-    `http://localhost:8000/api/chat/conversations/delete_all`,
-    {
-      method: "DELETE",
-    }
-  );
-  if (!error.value) {
+  const { data, error } = await useClearConversations()
+  if (!error) {
     loadConversations();
     clearConfirmDialog.value = false;
   }
@@ -201,7 +166,8 @@ const loadingConversations = ref(false);
 
 const loadConversations = async () => {
   loadingConversations.value = true;
-  conversations.value = await getConversations();
+  conversations.value = await useGetConversations();
+  
   loadingConversations.value = false;
 };
 
@@ -275,7 +241,7 @@ const drawer = useDrawer();
           :key="conversation.id"
         >
           <v-list-item
-            active-color="primary"
+            base-color="primary"
             rounded="xl"
             v-if="
               editingConversation && editingConversation.id === conversation.id
@@ -301,7 +267,7 @@ const drawer = useDrawer();
           >
             <v-list-item
               rounded="xl"
-              active-color="primary"
+              base-color="primary"
               :to="conversation.id ? `/${conversation.id}` : '/'"
               v-bind="props"
             >

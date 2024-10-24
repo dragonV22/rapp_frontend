@@ -50,6 +50,7 @@ export default defineNuxtConfig({
   build: {
     transpile: ["vuetify"],
   },
+  
   i18n: {
     strategy: "no_prefix",
     locales: [
