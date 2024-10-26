@@ -2,6 +2,7 @@
 import vuetify, { transformAssetUrls } from "vite-plugin-vuetify";
 
 export default defineNuxtConfig({
+  srcDir: 'src/',
   runtimeConfig: {
     public: {
       apiBase: process.env.NUXT_PUBLIC_API_URL || 'http://localhost:8000/api/'
@@ -9,8 +10,7 @@ export default defineNuxtConfig({
   },
   compatibilityDate: "2024-04-03",
   devtools: {
-    enabled: true,
-
+    enabled: false,
     // timeline: {
     //   enabled: true,
     // },

@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup>
 import { useDisplay } from "vuetify";
 // import { useDrawer } from "../composables/states";
 import { useUserStore } from "../stores/user";

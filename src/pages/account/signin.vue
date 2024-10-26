@@ -66,8 +66,8 @@
 <script setup>
 import { ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { useAuthStore } from "@/stores/auth";
-import { useUserStore } from "@/stores/user";
+import { useAuthStore } from "../../stores/auth"
+import { useUserStore } from "../../stores/user";
 
 const authStore = useAuthStore();
 const userStore = useUserStore();

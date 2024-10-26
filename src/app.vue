@@ -1,6 +1,8 @@
 <template>
   <NuxtLayout>
     <NuxtLoadingIndicator />
-    <NuxtPage />
+    <!-- <v-app> -->
+      <NuxtPage />
+    <!-- </v-app> -->
   </NuxtLayout>
 </template>
