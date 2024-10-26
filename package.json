@@ -24,8 +24,8 @@
     "markdown-it-mathjax3": "^4.3.2",
     "nuxt": "^3.13.0",
     "pinia-plugin-persistedstate": "^4.1.1",
-    "vue": "latest",
-    "vue-router": "latest"
+    "vue": "3.5.12",
+    "vue-router": "4.4.5"
   },
   "devDependencies": {
     "material-design-icons-iconfont": "^6.7.0",

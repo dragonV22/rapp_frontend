@@ -20,7 +20,7 @@ import type {
   SetPasswordError,
   LogoutResponse,
   LogoutError
-} from "~/types/account";
+} from "../types/account";
 
 const getAccessToken = () => {
   const userStore = useUserStore()

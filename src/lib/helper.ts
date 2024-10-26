@@ -1,5 +1,5 @@
-import { useUserStore } from "~/stores/user";
-import type { Conversation } from "~/types/chat";
+import { useUserStore } from "~/src/stores/user";
+import type { Conversation } from "~/src/types/chat";
 
 export const getAccessToken = () => {
   const userStore = useUserStore();

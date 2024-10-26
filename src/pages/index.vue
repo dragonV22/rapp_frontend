@@ -1,8 +1,9 @@
-<script setup lang="ts">
+<script setup>
 definePageMeta({
   middleware: ["auth"],
   path: "/:id?",
   keepalive: true,
+  layout:'chat'
 });
 
 import { useUserStore } from "../stores/user";
