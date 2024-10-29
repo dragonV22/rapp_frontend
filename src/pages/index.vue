@@ -3,7 +3,7 @@ definePageMeta({
   middleware: ["auth"],
   path: "/:id?",
   keepalive: true,
-  layout:'chat'
+  layout: "chat",
 });
 
 import { useUserStore } from "../stores/user";
@@ -12,19 +12,20 @@ const token = userStore.user.access_token;
 
 const { $i18n } = useNuxtApp();
 const runtimeConfig = useRuntimeConfig();
+const appConfig = useAppConfig();
 const drawer = useDrawer();
 const route = useRoute();
 const conversation = ref(getDefaultConversationData());
 
 const loadConversation = async () => {
-  const { data, error } = await useLoadConversation(route.params.id)
+  const { data, error } = await useLoadConversation(route.params.id);
   if (!error) {
     conversation.value = Object.assign(conversation.value, data);
   }
 };
 
 const loadMessage = async () => {
-  const { data, error } = await useLoadMessage(route.params.id)
+  const { data, error } = await useLoadMessage(route.params.id);
   if (!error) {
     conversation.value.messages = data;
     conversation.value.id = route.params.id;

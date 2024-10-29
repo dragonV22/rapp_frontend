@@ -1,14 +1,15 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import vuetify, { transformAssetUrls } from "vite-plugin-vuetify";
+import yaml from "@rollup/plugin-yaml";
 
 export default defineNuxtConfig({
-  srcDir: 'src/',
+  srcDir: "src/",
   runtimeConfig: {
     public: {
-      apiBase: process.env.NUXT_PUBLIC_API_URL || 'http://localhost:8000/api/'
-    }
+      apiBase: process.env.NUXT_PUBLIC_API_URL || "http://localhost:8000/api/",
+    },
   },
-  compatibilityDate: "2024-04-03",
+  compatibilityDate: "2024-10-17",
   devtools: {
     enabled: false,
     // timeline: {
@@ -22,15 +23,15 @@ export default defineNuxtConfig({
       viewport: "width=device-width, initial-scale=1",
     },
   },
-  
 
   css: [
-    "vuetify/styles",
+    // "vuetify/styles",
     // 'material-design-icons-iconfont/dist/material-design-icons.css',
     "highlight.js/styles/panda-syntax-dark.css",
   ],
 
   vite: {
+    plugins: [yaml(), vuetify()],
     vue: {
       customElement: true,
       template: {
@@ -38,19 +39,29 @@ export default defineNuxtConfig({
       },
     },
     vueJsx: {
-      mergeProps: true
-    }
+      mergeProps: true,
+    },
   },
-  modules: ["@nuxtjs/i18n", "@nuxtjs/color-mode", "@pinia/nuxt", "pinia-plugin-persistedstate/nuxt"],
+  plugins: ["~/plugins/apexcharts.ts"],
+  modules: [
+    "@nuxtjs/i18n",
+    "@nuxtjs/color-mode",
+    "@pinia/nuxt",
+    "pinia-plugin-persistedstate/nuxt",
+    "nuxt-svgo",
+  ],
+  svgo: {
+    autoImportPath: "assets/images/",
+  },
   hooks: {
-    'vite:extendConfig': (config) => {
-      config.plugins!.push(vuetify())
+    "vite:extendConfig": (config) => {
+      config.plugins!.push(vuetify());
     },
   },
   build: {
     transpile: ["vuetify"],
   },
-  
+
   i18n: {
     strategy: "no_prefix",
     locales: [
