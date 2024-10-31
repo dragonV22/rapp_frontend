@@ -1,4 +1,5 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+import { fileURLToPath } from "node:url";
 import vuetify, { transformAssetUrls } from "vite-plugin-vuetify";
 import yaml from "@rollup/plugin-yaml";
 
@@ -31,7 +32,15 @@ export default defineNuxtConfig({
   ],
 
   vite: {
-    plugins: [yaml(), vuetify()],
+    resolve: {
+      alias: {
+        "@": fileURLToPath(new URL("./src", import.meta.url)),
+        "@layouts": fileURLToPath(new URL("./src/@layouts", import.meta.url)),
+        "@images": fileURLToPath(
+          new URL("./src/assets/images/", import.meta.url)
+        ),
+      },
+    },
     vue: {
       customElement: true,
       template: {
@@ -42,7 +51,19 @@ export default defineNuxtConfig({
       mergeProps: true,
     },
   },
-  plugins: ["~/plugins/apexcharts.ts"],
+
+  svgo: {
+    autoImportPath: "assets/images/",
+  },
+
+  build: {
+    transpile: ["vuetify"],
+  },
+  hooks: {
+    "vite:extendConfig": (config) => {
+      config.plugins!.push(vuetify());
+    },
+  },
   modules: [
     "@nuxtjs/i18n",
     "@nuxtjs/color-mode",
@@ -50,18 +71,6 @@ export default defineNuxtConfig({
     "pinia-plugin-persistedstate/nuxt",
     "nuxt-svgo",
   ],
-  svgo: {
-    autoImportPath: "assets/images/",
-  },
-  hooks: {
-    "vite:extendConfig": (config) => {
-      config.plugins!.push(vuetify());
-    },
-  },
-  build: {
-    transpile: ["vuetify"],
-  },
-
   i18n: {
     strategy: "no_prefix",
     locales: [

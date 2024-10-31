@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import WordLogo from "../../../public/images/word.svg";
-import PdfLogo from "../../../public/images/pdf.png";
-import DocLogo from "../../../public/images/doc.png";
+import PdfLogo from "@images/pdf.png";
+import DocLogo from "@images/doc.png";
+import XlsxLogo from "@images/Xlsx.png";
+import PptxLogo from "@images/Pptx.png";
 import { documentsData } from "~/mockup/document";
 import { documentHeaders } from "~/config";
 
-import { ref } from "vue";
+import { ref , computed} from "vue";
 // Define reactive properties
 const page = ref(1);
 const itemsPerPage = 5;
@@ -21,8 +22,14 @@ const getLogo = (type: string) => {
       return PdfLogo;
     case "DOC":
       return DocLogo;
+    case "XLSX":
+      return XlsxLogo;
+    case "DOCX":
+      return DocLogo;
+    case "PPTX":
+      return PptxLogo;
     default:
-      return WordLogo;
+      return DocLogo;
   }
 };
 </script>
