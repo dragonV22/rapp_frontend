@@ -2,7 +2,7 @@
 const { $i18n } = useNuxtApp();
 </script>
 <template>
-  <v-app :theme="$colorMode.value">
+  <v-app>
     <Header />
     <slot />
   </v-app>
