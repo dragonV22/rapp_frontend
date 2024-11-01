@@ -1,10 +1,10 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import { fileURLToPath } from "node:url";
 import vuetify, { transformAssetUrls } from "vite-plugin-vuetify";
-import yaml from "@rollup/plugin-yaml";
 
 export default defineNuxtConfig({
   srcDir: "src/",
+
   runtimeConfig: {
     public: {
       apiBase: process.env.NUXT_PUBLIC_API_URL || "http://localhost:8000/api/",
@@ -13,9 +13,6 @@ export default defineNuxtConfig({
   compatibilityDate: "2024-10-17",
   devtools: {
     enabled: false,
-    // timeline: {
-    //   enabled: true,
-    // },
   },
 
   app: {
@@ -26,7 +23,7 @@ export default defineNuxtConfig({
   },
 
   css: [
-    // "vuetify/styles",
+    "vuetify/styles",
     // 'material-design-icons-iconfont/dist/material-design-icons.css',
     "highlight.js/styles/panda-syntax-dark.css",
   ],
@@ -41,8 +38,8 @@ export default defineNuxtConfig({
         ),
       },
     },
+    plugins: [vuetify()], // vite-plugin-vuetify
     vue: {
-      customElement: true,
       template: {
         transformAssetUrls,
       },
@@ -55,15 +52,12 @@ export default defineNuxtConfig({
   svgo: {
     autoImportPath: "assets/images/",
   },
+  // plugins:[{src: "~/plugins/apexchart.ts", mode: 'client' }],
 
   build: {
     transpile: ["vuetify"],
   },
-  hooks: {
-    "vite:extendConfig": (config) => {
-      config.plugins!.push(vuetify());
-    },
-  },
+
   modules: [
     "@nuxtjs/i18n",
     "@nuxtjs/color-mode",
