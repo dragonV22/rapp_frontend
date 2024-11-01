@@ -5,6 +5,12 @@ const chartOptions = ref({
   chart: {
     id: "document-type",
   },
+  plotOptions: {
+    bar: {
+      borderRadius: 10,
+      borderRadiusApplication: "around",
+    },
+  },
   xaxis: {
     categories: ["PDF", "DOCX", "XLSX", "PPTX", "MD", "CSV", "DOC"],
     title: {
@@ -39,28 +45,23 @@ const chartSeries = ref([
     name: "document-stats",
     data: [30, 40, 45, 50, 49, 60, 70],
   },
-  
 ]);
 
-const isClient = ref(false);
-onMounted(() => {
-  isClient.value = true;
-});
 </script>
 <template>
   <VCard>
     <VCardText>
       <h4 class="text-h5">Document Type Distribution</h4>
-
-      <apexchart
-        v-if="isClient"
-        type="bar"
-        :key="chartOptions"
-        height="400"
-        width="50%"
-        :options="chartOptions"
-        :series="chartSeries"
-      ></apexchart>
+      <ClientOnly>
+        <apexchart
+          type="bar"
+          :key="chartOptions"
+          height="400"
+          width="50%"
+          :options="chartOptions"
+          :series="chartSeries"
+        ></apexchart>
+      </ClientOnly>
     </VCardText>
   </VCard>
 </template>
