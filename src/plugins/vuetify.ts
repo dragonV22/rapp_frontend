@@ -7,6 +7,9 @@ import { createVuetify } from "vuetify";
 import { aliases, md } from "vuetify/iconsets/md";
 // import * as components from "vuetify/components";
 import { md3 } from "vuetify/blueprints";
+import { VCalendar } from "vuetify/labs/components";
+import { mdi } from 'vuetify/iconsets/mdi'
+
 
 export default defineNuxtPlugin((app) => {
   const vuetify = createVuetify({
@@ -17,6 +20,7 @@ export default defineNuxtPlugin((app) => {
       aliases,
       sets: {
         md,
+        mdi,
       },
     },
     theme: {

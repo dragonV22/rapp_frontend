@@ -38,6 +38,9 @@ export default defineNuxtConfig({
         ),
       },
     },
+    build: {
+      target: "esnext",
+    },
     plugins: [vuetify()], // vite-plugin-vuetify
     vue: {
       template: {
