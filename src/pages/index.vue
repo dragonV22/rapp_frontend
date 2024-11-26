@@ -3,7 +3,7 @@ definePageMeta({
   middleware: ["auth"],
   path: "/:id?",
   keepalive: true,
-  layout: "chat",
+  layout: "default",
 });
 
 import { useUserStore } from "../stores/user";
@@ -68,6 +68,7 @@ onActivated(async () => {
 </script>
 
 <template>
+  <NavigationDrawer/>
   <v-app-bar>
     <v-app-bar-nav-icon @click="drawer = !drawer"></v-app-bar-nav-icon>
 

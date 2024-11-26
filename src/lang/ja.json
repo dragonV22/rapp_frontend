@@ -114,5 +114,8 @@
     "admin":"管理画面",
     "log":"ログ",
     "analytics":"分析"
+  },
+  "navBar": {
+    "createModel": "新しいモデルを作成する"
   }
 }
