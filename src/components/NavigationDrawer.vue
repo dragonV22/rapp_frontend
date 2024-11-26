@@ -2,7 +2,7 @@
 import { useDisplay } from "vuetify";
 // import { useDrawer } from "../composables/states";
 import { useUserStore } from "../stores/user";
-import {useAuthStore} from "../stores/auth";
+import { useAuthStore } from "../stores/auth";
 
 const route = useRoute();
 const { $i18n, $settings } = useNuxtApp();
@@ -38,14 +38,13 @@ const deletingConversationIndex = ref(false);
 
 const editConversation = (index) => {
   editingConversation.value = conversations.value[index];
-  
 };
 
 const updateConversation = async (index) => {
   editingConversation.value.updating = true;
   const { data, error } = await await useUpdateConverstaion(
     editingConversation.value.id,
-    editingConversation.value.topic,
+    editingConversation.value.topic
   );
   if (!error) {
     editingConversation.value.updating = false;
@@ -57,7 +56,9 @@ const updateConversation = async (index) => {
 
 const deleteConversation = async (index) => {
   deletingConversationIndex.value = index;
-  const { data, error } = await useDeleteConversation(conversations.value[index].id)
+  const { data, error } = await useDeleteConversation(
+    conversations.value[index].id
+  );
   deletingConversationIndex.value = null;
   if (!error) {
     const deletingConversation = conversations.value[index];
@@ -79,7 +80,7 @@ const showSnackbar = (text) => {
 };
 
 const loadMessage = async (conversation_id) => {
-  const { data, error } = await useLoadMessage(conversation_id)
+  const { data, error } = await useLoadMessage(conversation_id);
   if (!error) {
     return data;
   }
@@ -136,7 +137,7 @@ const importConversation = async () => {
   }
   let new_conversation_ids = [];
   try {
-    const { data, error } = await useUploadConversations(imports)
+    const { data, error } = await useUploadConversations(imports);
     if (!error) {
       new_conversation_ids = data;
       loadConversations();
@@ -152,7 +153,7 @@ const importConversation = async () => {
 
 const clearConversations = async () => {
   deletingConversations.value = true;
-  const { data, error } = await useClearConversations()
+  const { data, error } = await useClearConversations();
   if (!error) {
     loadConversations();
     clearConfirmDialog.value = false;
@@ -167,7 +168,7 @@ const loadingConversations = ref(false);
 const loadConversations = async () => {
   loadingConversations.value = true;
   conversations.value = await useGetConversations();
-  
+
   loadingConversations.value = false;
 };
 
@@ -227,6 +228,7 @@ const drawer = useDrawer();
     </template>
 
     <div class="px-2">
+      <NavbarModelList />
       <v-list>
         <v-list-item v-show="loadingConversations">
           <v-list-item-title class="d-flex justify-center">
