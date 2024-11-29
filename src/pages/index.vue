@@ -1,7 +1,7 @@
 <script setup>
 definePageMeta({
   middleware: ["auth"],
-  path: "/:id?",
+  path: "/chat/:id?",
   keepalive: true,
   layout: "default",
 });
@@ -33,8 +33,8 @@ const loadMessage = async () => {
 };
 
 const createNewConversation = () => {
-  if (route.path !== "/") {
-    return navigateTo("/?new");
+  if (route.path !== "/chat/") {
+    return navigateTo("/chat/?new");
   }
   conversation.value = Object.assign(getDefaultConversationData(), {
     topic: $i18n.t("newConversation"),

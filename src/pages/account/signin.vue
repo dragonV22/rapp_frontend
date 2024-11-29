@@ -125,7 +125,7 @@ const submit = async () => {
     user.access_token = accessToken;
     user.refresh_token = refreshToken;
     userStore.setUser(user);
-    return navigateTo("/", { replace: true });
+    return navigateTo("/chat/", { replace: true });
   }
 };
 </script>

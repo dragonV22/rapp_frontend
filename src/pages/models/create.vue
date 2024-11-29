@@ -42,7 +42,7 @@ const createModel = async () => {
           <v-file-input
             label="Upload Document"
             accept=".pdf,.doc,.txt"
-            prepend-icon="mdi-upload"
+            prepend-icon="mdi:mdi-upload"
             @change="handleFileChange"
           />
         </v-col>
