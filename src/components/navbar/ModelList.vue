@@ -22,9 +22,7 @@ const goToExplore = () => {
   router.push("/models");
 };
 
-const goToCreate = () => {
-  router.push("/models/create");
-};
+
 
 const deletingModelIndex = ref<number | null>(null);
 
@@ -35,9 +33,11 @@ const deleteModel = async (index: number) => {
 
   try {
     // Simulate API deletion
-    const response = useDeleteAssistantModel(modelId);
-    models.value.splice(index, 1);
-    console.log(`Deleted model ID: ${modelId}`);
+    const {data, error} = await useDeleteAssistantModel(modelId);
+    
+    if(!error) {
+      models.value.splice(index, 1);
+    }
   } catch (error) {
     console.error(`Failed to delete model ID: ${modelId}`, error);
   } finally {
@@ -55,7 +55,7 @@ const deleteModel = async (index: number) => {
           base-color="primary"
           rounded="xl"
           v-bind="props"
-          :to="model.id ? `/${model.id}` : '/'"
+          :to="model.id ? `/models/${model.id}` : '/'"
         >
           <v-list-item-title>{{ model.name }}</v-list-item-title>
           <template v-slot:append>
@@ -75,9 +75,9 @@ const deleteModel = async (index: number) => {
 
     <!-- Create Button -->
     <v-list-item class="m-0">
-      <v-btn block color="primary" variant="outlined" @click="goToCreate">
+      <v-btn block color="primary" variant="outlined" @click="goToExplore">
         <v-icon icon="mdi:mdi-plus"></v-icon>
-        Create
+        Explore Models
       </v-btn>
     </v-list-item>
   </v-list>

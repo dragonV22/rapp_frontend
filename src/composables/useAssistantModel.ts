@@ -1,10 +1,10 @@
 import type { AssistantModel } from "@/interfaces/model/assistant";
 
 import { useUserStore } from "../stores/user";
-import { AUTH_BASE_URL, CHAT_BASE_URL } from "../settings/siteSettings";
 import axios from "axios";
+
 import exp from "constants";
-import { api } from "@/lib/api";
+import { apiUrl } from "@/lib/helper";
 
 const getAccessToken = () => {
   const userStore = useUserStore();
@@ -49,12 +49,17 @@ export const useAddAssistantModel = async (assistantModel: AssistantModel) => {
 
 export const useDeleteAssistantModel = async (assistantModelId: number) => {
   try {
-    const response = await api.delete(
-     `assistant/${assistantModelId}`
-    )
-    return response.data;
+    console.log("HERER", apiUrl);
+    const response = await axios.delete(`${apiUrl}/api/assistant/${assistantModelId}/`, {
+      headers: {
+        accept: "application/json",
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${getAccessToken()}`,
+      },
+    })
+    return {data: response.data, error: null}
   } catch (error) {
     console.error(error);
-    return null;
+    return {data:null, error: error}
   }
 };

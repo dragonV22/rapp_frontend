@@ -42,7 +42,7 @@ const editConversation = (index) => {
 
 const updateConversation = async (index) => {
   editingConversation.value.updating = true;
-  const { data, error } = await await useUpdateConverstaion(
+  const { data, error } = await useUpdateConverstaion(
     editingConversation.value.id,
     editingConversation.value.topic
   );
@@ -67,7 +67,7 @@ const deleteConversation = async (index) => {
       route.params.id &&
       parseInt(route.params.id) === deletingConversation.id
     ) {
-      await navigateTo("/");
+      await navigateTo("/chat/");
     }
   }
 };
@@ -270,7 +270,7 @@ const drawer = useDrawer();
             <v-list-item
               rounded="xl"
               base-color="primary"
-              :to="conversation.id ? `/${conversation.id}` : '/'"
+              :to="conversation.id ? `/chat/${conversation.id}` : '/chat/'"
               v-bind="props"
             >
               <v-list-item-title>{{
