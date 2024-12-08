@@ -1,6 +1,6 @@
 import { useAuthStore } from "../stores/auth";
 import { useUserStore } from "../stores/user";
-import { AUTH_BASE_URL } from "../settings/siteSettings";
+import { apiUrl } from "@/lib/helper";
 import type {
   LoginResponse,
   LoginError,
@@ -33,8 +33,8 @@ type BodyType = { [key: string]: any } | null;
  * ユーザー登録
  */
 export const useRegister = async (body: { username:string, email: string, password1: string, password2: string}) => {
-  const endpoint = '/account/registration/'
-  const url = AUTH_BASE_URL + endpoint
+  const endpoint = '/api/account/registration/'
+  const url = apiUrl + endpoint
   const headers = {
     'Content-Type': 'application/json',
   }
@@ -54,8 +54,8 @@ export const useRegister = async (body: { username:string, email: string, passwo
  * ログインする
  */
 export const useLogin = async (body: { email: string, password: string }) => {
-  const endpoint = '/account/login/'
-  const url = AUTH_BASE_URL + endpoint
+  const endpoint = '/api/account/login/'
+  const url = apiUrl + endpoint
   const headers: HeadersInit = {
     'Content-Type': 'application/json',
   };
@@ -78,8 +78,8 @@ export const useLogin = async (body: { email: string, password: string }) => {
 export const useLogout = async () => {
   const userStore = useUserStore()
   const authStore = useAuthStore()
-  const endpoint = 'account/logout/'
-  const url = AUTH_BASE_URL + endpoint
+  const endpoint = '/api/account/logout/'
+  const url = apiUrl + endpoint
   const token = getAccessToken()
   const headers = {
     'Content-Type': 'application/json',
@@ -103,11 +103,11 @@ export const useLogout = async () => {
  * ユーザー情報を取得する
  */
 export const useGetUser = async (token: string) => {
-  const endpoint = '/account/user/'
-  const url = AUTH_BASE_URL + endpoint
+  const endpoint = '/api/account/user/'
+  const url = apiUrl + endpoint
   const headers = {
     'Content-Type': 'application/json',
-    'Authorization': `Token ${token}`
+    'Authorization': `Bearer ${token}`
   }
   const { data, error } = await useFetch<UserMeResponse, UserMeError>(url,
     { headers: headers }
@@ -122,12 +122,12 @@ export const useGetUser = async (token: string) => {
  * ユーザー名を変更する
  */
 export const useUpdateUserName = async (body: { first_name: string, last_name: string }) => {
-  const endpoint = 'users/me/'
-  const url = AUTH_BASE_URL + endpoint
+  const endpoint = '/api/users/me/'
+  const url = apiUrl + endpoint
   const token = getAccessToken()
   const headers = {
     'Content-Type': 'application/json',
-    'Authorization': `Token ${token}`
+    'Authorization': `Bearer ${token}`
   }
   const { data, error } = await useFetch<UserUpdateResponse, UserUpdateError>(url, {
     method: 'PATCH',
@@ -145,8 +145,8 @@ export const useUpdateUserName = async (body: { first_name: string, last_name: s
  * パスワードリセットメールを送信する
  */
 export const useSendPasswordResetEmail = async (body: { email: string }) => {
-  const endpoint = 'users/reset_password/'
-  const url = AUTH_BASE_URL + endpoint
+  const endpoint = '/api/users/reset_password/'
+  const url = apiUrl + endpoint
   const headers = {
     'Content-Type': 'application/json',
   }
@@ -165,8 +165,8 @@ export const useSendPasswordResetEmail = async (body: { email: string }) => {
  * パスワードリセットを実行する
  */
 export const useResetPasswordConfirm = async (body: { uid: string, token: string, new_password: string, re_new_password: string }) => {
-  const endpoint = 'users/reset_password_confirm/'
-  const url = AUTH_BASE_URL + endpoint
+  const endpoint = '/api/users/reset_password_confirm/'
+  const url = apiUrl + endpoint
   const headers = {
     'Content-Type': 'application/json',
   }
@@ -186,8 +186,8 @@ export const useResetPasswordConfirm = async (body: { uid: string, token: string
  * ユーザーを有効化する
  */
 export const useUserActivate = async (body: { uid: string, token: string }) => {
-  const endpoint = 'users/activation/'
-  const url = AUTH_BASE_URL + endpoint
+  const endpoint = '/api/users/activation/'
+  const url = apiUrl + endpoint
   const headers = {
     'Content-Type': 'application/json',
   }
@@ -206,8 +206,8 @@ export const useUserActivate = async (body: { uid: string, token: string }) => {
  * パスワードを変更する
  */
 export const useSetPassword = async (body: { current_password: string, new_password: string }) => {
-  const endpoint = 'users/set_password/'
-  const url = AUTH_BASE_URL + endpoint
+  const endpoint = '/api/users/set_password/'
+  const url = apiUrl + endpoint
   const token = getAccessToken()
   const headers = {
     'Content-Type': 'application/json',

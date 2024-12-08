@@ -1,66 +1,243 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { useAssistantModelsStore } from "@/stores/models";
 import { useRouter } from "vue-router";
+import type { Document } from "@/interfaces/model/document";
 
+// Router and Store
 const router = useRouter();
-const file = ref<File | null>(null);
-const instructions = ref("");
-const isLoading = ref(false);
+const modelsStore = useAssistantModelsStore();
 
-// Handle file upload
-const handleFileChange = (event: Event) => {
-  const target = event.target as HTMLInputElement;
-  file.value = target.files ? target.files[0] : null;
+// Form Fields
+const name = ref("");
+const description = ref("");
+const instruction = ref("");
+const selectedDocuments = ref<number[]>([]); // IDs of selected documents
+const modelType = ref("None");
+
+// Modal State
+const uploadModal = ref(false);
+const newDocument = ref<File | null>(null);
+
+// Document List (Mock Data, Replace with API Call)
+const uploadedDocuments = ref<Document[]>([]);
+
+// Character Limits
+const maxNameLength = 70;
+const maxDescriptionLength = 200;
+const maxInstructionLength = 2000;
+
+// Model Type Options
+const modelTypeOptions = [
+  '議事録の要約', 'レシートの仕訳', '社内情報を活用した新商品の開発アイディア', '社内情報からマニュアルの作成と提案',
+];
+
+// Reactive data for managing alerts
+const alertMessage = ref<string | null>(null);
+const alertType = ref<"success" | "error" | "warning" | "info">("info");
+
+// Fetch Documents from Composable
+const fetchDocuments = async () => {
+  const { data, error } = await useGetDocuments();
+  if (data) {
+    uploadedDocuments.value = data;
+  } else {
+    console.error("Error fetching documents:", error);
+    alert("Failed to fetch documents. Please try again.");
+  }
 };
 
-// Create new model
-const createModel = async () => {
-  if (!file.value || !instructions.value) {
-    alert("Please provide a document and instructions.");
+// Handle File Selection in Modal
+const handleFileSelection = (event: Event) => {
+  const target = event.target as HTMLInputElement;
+  if (target.files && target.files[0]) {
+    newDocument.value = target.files[0];
+  }
+};
+
+// Upload Document to Server
+const uploadDocument = async () => {
+  if (!newDocument.value) {
+    alertMessage.value = "Please select a document to upload.";
+    alertType.value = "warning";
     return;
   }
-  isLoading.value = true;
-  try {
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-    alert("Model created successfully!");
-    router.push("/models"); // Navigate to models page
-  } catch (error) {
-    console.error(error);
-    alert("Failed to create model.");
-  } finally {
-    isLoading.value = false;
+
+  const { data, error } = await useAddDocument(newDocument.value);
+
+  if (data) {
+    uploadedDocuments.value.push(data); // Add the uploaded document to the list
+    alertMessage.value = `Document "${data.file_name}" uploaded successfully.`;
+    alertType.value = "success";
+    newDocument.value = null; // Clear the selected file
+    uploadModal.value = false; // Close the modal
+  } else {
+    console.error("Error uploading document:", error);
+    alertMessage.value =
+      error?.message || "Failed to upload document. Please try again.";
+    alertType.value = "error";
   }
 };
+
+// Handle Form Submission
+const createModel = async () => {
+  if (
+    !name.value ||
+    !description.value ||
+    selectedDocuments.value.length === 0
+  ) {
+    alert("Please fill out all required fields.");
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append("name", name.value);
+  formData.append("description", description.value);
+  formData.append("instruction", instruction.value);
+  formData.append("model_type", modelType.value);
+  selectedDocuments.value.forEach((id) =>
+    formData.append("document_ids[]", id.toString())
+  );
+
+  try {
+    await modelsStore.addModel(formData); // Simulated API call in store
+    alert("Model created successfully!");
+    router.push("/models");
+  } catch (error) {
+    console.error("Error creating model:", error);
+    alert("Failed to create model. Please try again.");
+  }
+};
+
+// Fetch documents on component mount
+onMounted(fetchDocuments);
 </script>
 
 <template>
-  <v-main>
-    <v-container>
-      <v-row>
-        <v-col cols="12">
-          <v-file-input
-            label="Upload Document"
-            accept=".pdf,.doc,.txt"
-            prepend-icon="mdi:mdi-upload"
-            @change="handleFileChange"
-          />
-        </v-col>
+  <VMain>
+    <v-sheet color="grey-lighten-5" height="100vh">
+      <v-container>
+        <!-- Alert for Success/Error Messages -->
+        <v-alert
+          v-if="alertMessage"
+          :type="alertType"
+          dismissible
+          @click:close="alertMessage = null"
+          closable
+        >
+          {{ alertMessage }}
+        </v-alert>
 
-        <v-col cols="12">
-          <v-textarea
-            label="Additional Instructions (max 2000 characters)"
-            maxlength="2000"
-            v-model="instructions"
-          />
-        </v-col>
+        <VCard>
+          <VCardItem>
+            <VCardTitle>New Assistant Model</VCardTitle>
+          </VCardItem>
+        </VCard>
+        <v-row justify="center" class="mt-1">
+          <v-col cols="12" md="8" lg="8">
+            <v-form>
+              <!-- Name Field -->
+              <v-text-field
+                label="Name"
+                v-model="name"
+                :counter="`${maxNameLength}`"
+                :rules="[
+                  (v) =>
+                    v.length <= maxNameLength ||
+                    `Max ${maxNameLength} characters allowed.`,
+                ]"
+                outlined
+                required
+                placeholder="Enter the model name"
+              ></v-text-field>
 
-        <v-col cols="12" class="d-flex justify-end">
-          <v-btn :loading="isLoading" color="primary" @click="createModel">
-            Create Model
-          </v-btn>
-        </v-col>
-      </v-row>
-    </v-container>
-  </v-main>
+              <!-- Name Field -->
+              <v-text-field
+                label="Description"
+                v-model="description"
+                :counter="`${maxDescriptionLength}`"
+                :rules="[
+                  (v) =>
+                    v.length <= maxDescriptionLength ||
+                    `Max ${maxDescriptionLength} characters allowed.`,
+                ]"
+                outlined
+                required
+                placeholder="Enter the model name"
+              ></v-text-field>
+
+              <!-- Description Field -->
+              <v-textarea
+                label="Instruction"
+                v-model="instruction"
+                :counter="`${maxInstructionLength}`"
+                :rules="[
+                  (v) =>
+                    v.length <= maxInstructionLength ||
+                    `Max ${maxInstructionLength} characters allowed.`,
+                ]"
+                outlined
+                required
+                rows="4"
+                placeholder="Enter the model description"
+              ></v-textarea>
+
+              <!-- Model Type Selection -->
+              <v-select
+                label="Model Type"
+                v-model="modelType"
+                :items="modelTypeOptions"
+                item-text="label"
+                item-value="value"
+                required
+                outlined
+              ></v-select>
+            </v-form>
+          </v-col>
+          <v-col cols="12" md="4" lg="4">
+            <!-- Upload Document Button -->
+            <v-btn color="primary" @click="uploadModal = true"
+              >Upload Document</v-btn
+            >
+
+            <!-- Uploaded Documents -->
+            <v-list>
+              <v-subheader>Select the documents.</v-subheader>
+              <v-list-item v-for="doc in uploadedDocuments" :key="doc.id">
+                <v-list-item-action>
+                  <v-checkbox
+                    v-model="selectedDocuments"
+                    :value="doc.id"
+                    :label="doc.file_name"
+                  ></v-checkbox>
+                </v-list-item-action>
+                <v-divider></v-divider>
+              </v-list-item>
+            </v-list>
+          </v-col>
+        </v-row>
+        <v-btn @click="$router.back()" class="mr-3">Cancel</v-btn>
+        <v-btn color="primary" @click="createModel">Create</v-btn>
+
+        <!-- Upload Modal -->
+        <v-dialog v-model="uploadModal" max-width="500">
+          <v-card>
+            <v-card-title>Upload Document</v-card-title>
+            <v-card-text>
+              <v-file-input
+                label="Select Document"
+                @change="handleFileSelection"
+                accept=".pdf,.doc,.docx,.txt"
+                outlined
+              ></v-file-input>
+            </v-card-text>
+            <v-card-actions>
+              <v-btn color="primary" @click="uploadDocument">Confirm</v-btn>
+              <v-btn @click="uploadModal = false">Cancel</v-btn>
+            </v-card-actions>
+          </v-card>
+        </v-dialog>
+      </v-container>
+    </v-sheet>
+  </VMain>
 </template>
