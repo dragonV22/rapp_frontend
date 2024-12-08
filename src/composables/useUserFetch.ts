@@ -46,7 +46,7 @@ const getHeaders = async () => {
   return {
     "Content-Type": "application/json",
     "X-CSRFToken": csrfToken.value,
-    Authorization: `Token ${getAccessToken()}`,
+    Authorization: `Bearer ${getAccessToken()}`,
   };
 };
 
@@ -58,7 +58,7 @@ export const useGetConversations = async () => {
         headers: {
           accept: "application/json",
           "Content-Type": "application/json",
-          Authorization: `Bearer ${getAccessToken()}`, // Ensure access_token is defined and accessible
+          Authorization: `Bearer ${getAccessToken()}`,
         },
       }
     );
