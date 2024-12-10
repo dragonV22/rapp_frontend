@@ -13,7 +13,9 @@ const getAccessToken = () => {
 
 export const useGetAssistantModel = async () => {
   try {
-    const response = await axios.get("http://localhost:8000/api/assistant/", {
+    const endpoint = "/api/assistant/";
+    const url = apiUrl + endpoint;
+    const response = await axios.get(url, {
       headers: {
         accept: "application/json",
         "Content-Type": "application/json",
@@ -27,10 +29,12 @@ export const useGetAssistantModel = async () => {
   }
 };
 
-export const useAddAssistantModel = async (assistantModel: AssistantModel) => {
+export const useAddAssistantModel = async (assistantModel: FormData) => {
   try {
+    const endpoint = "/api/assistant/";
+    const  url = apiUrl + endpoint;
     const response = await axios.post(
-      "http://localhost:8000/api/models/",
+      url,
       assistantModel,
       {
         headers: {
@@ -40,17 +44,20 @@ export const useAddAssistantModel = async (assistantModel: AssistantModel) => {
         },
       }
     );
-    return response.data;
+    console.log("RESPONSE", response.data);
+    
+    return {data: response.data, error: null};
   } catch (error) {
     console.error(error);
-    return null;
+    return {data: null, error: error};
   }
 };
 
 export const useDeleteAssistantModel = async (assistantModelId: number) => {
   try {
-    console.log("HERER", apiUrl);
-    const response = await axios.delete(`${apiUrl}/api/assistant/${assistantModelId}/`, {
+    const endpoint = `/api/assistant/${assistantModelId}/`;
+    const  url = apiUrl + endpoint;
+    const response = await axios.delete(url, {
       headers: {
         accept: "application/json",
         "Content-Type": "application/json",
