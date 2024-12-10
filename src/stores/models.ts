@@ -1,6 +1,8 @@
 import { defineStore } from "pinia";
 import type { AssistantModel } from "@/interfaces/model/assistant"; // Adjust the path if needed
-import { api } from "@/lib/api";
+import { apiUrl } from "@/lib/helper";
+import axios, { AxiosError } from "axios"; // Import Axios for type checking
+import { getAccessToken } from "@/lib/helper";
 
 export const useAssistantModelsStore = defineStore(
   "assistantModels",
@@ -18,7 +20,15 @@ export const useAssistantModelsStore = defineStore(
     async function fetchModels(force = false) {
       if (hasFetched.value && !force) return; // Skip redundant fetches
       try {
-        const response = await api.get("assistant/");
+        const endpoint = "/api/assistant/";
+        const url = apiUrl + endpoint;
+        const response = await axios.get(url, {
+          headers: {
+            accept: "application/json",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${getAccessToken()}`,
+          },
+        });
         models.value = response.data;
         hasFetched.value = true;
         console.log("Fetched assistant models", response.data);
@@ -40,7 +50,9 @@ export const useAssistantModelsStore = defineStore(
      * @param updatedModel - The updated AssistantModel.
      */
     function updateModel(updatedModel: AssistantModel) {
-      const index = models.value.findIndex((model) => model.id === updatedModel.id);
+      const index = models.value.findIndex(
+        (model) => model.id === updatedModel.id
+      );
       if (index !== -1) {
         models.value[index] = updatedModel;
       } else {

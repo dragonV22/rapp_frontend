@@ -29,7 +29,7 @@ const maxInstructionLength = 2000;
 
 // Model Type Options
 const modelTypeOptions = [
-  '議事録の要約', 'レシートの仕訳', '社内情報を活用した新商品の開発アイディア', '社内情報からマニュアルの作成と提案',
+  'GPT','議事録の要約', 'レシートの仕訳', '社内情報を活用した新商品の開発アイディア', '社内情報からマニュアルの作成と提案',
 ];
 
 // Reactive data for managing alerts
@@ -83,10 +83,10 @@ const uploadDocument = async () => {
 const createModel = async () => {
   if (
     !name.value ||
-    !description.value ||
-    selectedDocuments.value.length === 0
+    !description.value || !instruction.value
   ) {
-    alert("Please fill out all required fields.");
+    alertMessage.value = `Please fill out all required fields.`;
+    alertType.value = "warning";
     return;
   }
 
@@ -96,17 +96,30 @@ const createModel = async () => {
   formData.append("instruction", instruction.value);
   formData.append("model_type", modelType.value);
   selectedDocuments.value.forEach((id) =>
-    formData.append("document_ids[]", id.toString())
+    formData.append("documents", id.toString())
   );
 
   try {
-    await modelsStore.addModel(formData); // Simulated API call in store
-    alert("Model created successfully!");
-    router.push("/models");
-  } catch (error) {
+    const {data, error} = await useAddAssistantModel(formData);
+    console.log("DATA", data);
+    if (data){
+      await modelsStore.addModel(formData); // Simulated API call in store
+      alertMessage.value = `Model created successfully!`;
+      alertType.value = "success";
+      router.push("/models");
+    }else{
+      console.error("Error creating model:", error);
+      alertMessage.value = `Failed to create model. Please try again.`;
+      alertType.value = "error";
+      return;
+    }
+  }catch (error){
     console.error("Error creating model:", error);
-    alert("Failed to create model. Please try again.");
+    alertMessage.value = `Unexpected Error. Please try again.`;
+    alertType.value = "error";
+    return;
   }
+
 };
 
 // Fetch documents on component mount

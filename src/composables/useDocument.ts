@@ -1,6 +1,5 @@
 import type { Document } from "@/interfaces/model/document";
 import { apiUrl } from "@/lib/helper";
-import { api } from "@/lib/api";
 import axios, { AxiosError } from "axios"; // Import Axios for type checking
 import { useUserStore } from "@/stores/user";
 const getAccessToken = () => {

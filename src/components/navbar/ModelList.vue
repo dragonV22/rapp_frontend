@@ -8,23 +8,41 @@ const { $t } = useNuxtApp();
 
 // Fetch GPT models from store
 const assistantModelsStore = useAssistantModelsStore();
+const isExpanded = ref(false);
+const deletingModelIndex = ref<number | null>(null);
 
 // Fetch models during SSR or client-side rendering
 onServerPrefetch(async () => {
   await assistantModelsStore.fetchModels();
 });
 
+const fetchAssistants = async () => {
+  const { data, error } = await useGetAssistantModel();
+  if (data) {
+    assistantModelsStore.value = data;
+  } else {
+    console.error("Error fetching documents:", error);
+    alert("Failed to fetch documents. Please try again.");
+  }
+};
+
+// Access models from the store
 // Access models from the store
 const models = computed(() => assistantModelsStore.models);
 
+// Compute the list to display based on the expansion state
+const visibleModels = computed(() => {
+  return isExpanded.value ? models.value : models.value.slice(0, 3);
+});
 // Navigation functions
 const goToExplore = () => {
   router.push("/models");
 };
 
-
-
-const deletingModelIndex = ref<number | null>(null);
+// Toggle the "Show More" state
+const toggleShowMore = () => {
+  isExpanded.value = !isExpanded.value;
+};
 
 // Delete model handler
 const deleteModel = async (index: number) => {
@@ -33,9 +51,9 @@ const deleteModel = async (index: number) => {
 
   try {
     // Simulate API deletion
-    const {data, error} = await useDeleteAssistantModel(modelId);
-    
-    if(!error) {
+    const { data, error } = await useDeleteAssistantModel(modelId);
+
+    if (!error) {
       models.value.splice(index, 1);
     }
   } catch (error) {
@@ -44,12 +62,14 @@ const deleteModel = async (index: number) => {
     deletingModelIndex.value = null;
   }
 };
+
+onMounted(onServerPrefetch);
 </script>
 
 <template>
-  <v-list>
+  <v-list class="pa-0">
     <!-- List of GPT Models -->
-    <template v-for="(model, index) in models" :key="model.id">
+    <template v-for="(model, index) in visibleModels" :key="model.id">
       <v-hover v-slot="{ isHovering, props }">
         <v-list-item
           base-color="primary"
@@ -72,6 +92,16 @@ const deleteModel = async (index: number) => {
         </v-list-item>
       </v-hover>
     </template>
+
+    <!-- Show More Button -->
+    <v-list-item v-if="models.length > 3" class="pa-0">
+      <v-btn block color="primary" variant="text" @click="toggleShowMore">
+        <v-icon
+          :icon="isExpanded ? 'mdi:mdi-chevron-up' : 'mdi:mdi-chevron-down'"
+        ></v-icon>
+        {{ isExpanded ? "Show Less" : "Show More" }}
+      </v-btn>
+    </v-list-item>
 
     <!-- Create Button -->
     <v-list-item class="m-0">
