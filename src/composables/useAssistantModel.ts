@@ -22,10 +22,10 @@ export const useGetAssistantModel = async () => {
         Authorization: `Bearer ${getAccessToken()}`, // Ensure access_token is defined and accessible
       },
     });
-    return response.data;
+    return {data: response.data, error: null};
   } catch (error) {
     console.error(error);
-    return [];
+    return {data: null, error: error};
   }
 };
 
@@ -44,7 +44,6 @@ export const useAddAssistantModel = async (assistantModel: FormData) => {
         },
       }
     );
-    console.log("RESPONSE", response.data);
     
     return {data: response.data, error: null};
   } catch (error) {
@@ -67,6 +66,6 @@ export const useDeleteAssistantModel = async (assistantModelId: number) => {
     return {data: response.data, error: null}
   } catch (error) {
     console.error(error);
-    return {data:null, error: error}
+    return {data: null, error: error}
   }
 };

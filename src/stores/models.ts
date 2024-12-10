@@ -64,7 +64,7 @@ export const useAssistantModelsStore = defineStore(
      * Deletes an assistant model by ID.
      * @param modelId - The ID of the model to delete.
      */
-    function deleteModel(modelId: number) {
+    function deleteModel(modelId: string) {
       models.value = models.value.filter((model) => model.id !== modelId);
     }
 
