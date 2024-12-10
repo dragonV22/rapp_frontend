@@ -1,38 +1,35 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { useAssistantModelsStore } from "@/stores/models";
-
+import { useIsExpandedStore } from "@/stores/index";
 // Router for navigation
 const router = useRouter();
 const { $t } = useNuxtApp();
 
 // Fetch GPT models from store
-const assistantModelsStore = useAssistantModelsStore();
-const isExpanded = ref(false);
+const isExpandedStore = useIsExpandedStore();
 const deletingModelIndex = ref<number | null>(null);
+const models = ref<any[]>([]);
 
-// Fetch models during SSR or client-side rendering
-onServerPrefetch(async () => {
-  await assistantModelsStore.fetchModels();
-});
-
-const fetchAssistants = async () => {
-  const { data, error } = await useGetAssistantModel();
-  if (data) {
-    assistantModelsStore.value = data;
-  } else {
-    console.error("Error fetching documents:", error);
-    alert("Failed to fetch documents. Please try again.");
+// Fetch models from the API
+const fetchModels = async () => {
+  try {
+    const { data, error } = await useGetAssistantModel();
+    if (data) {
+      models.value = data;
+    } else {
+      console.error("Error fetching models:", error);
+      alert("Failed to fetch models. Please try again.");
+    }
+  } catch (error) {
+    console.error("Error fetching models:", error);
+    alert("Failed to fetch models. Please try again.");
   }
 };
 
-// Access models from the store
-// Access models from the store
-const models = computed(() => assistantModelsStore.models);
-
 // Compute the list to display based on the expansion state
 const visibleModels = computed(() => {
-  return isExpanded.value ? models.value : models.value.slice(0, 3);
+  const isExpanded = isExpandedStore.isExpanded;
+  return  isExpanded ? models.value : models.value.slice(0, 3);
 });
 // Navigation functions
 const goToExplore = () => {
@@ -41,7 +38,7 @@ const goToExplore = () => {
 
 // Toggle the "Show More" state
 const toggleShowMore = () => {
-  isExpanded.value = !isExpanded.value;
+  isExpandedStore.setIsExpanded(!isExpandedStore.isExpanded); 
 };
 
 // Delete model handler
@@ -55,6 +52,8 @@ const deleteModel = async (index: number) => {
 
     if (!error) {
       models.value.splice(index, 1);
+    } else {
+      console.error(`Failed to delete model ID: ${modelId}`, error);
     }
   } catch (error) {
     console.error(`Failed to delete model ID: ${modelId}`, error);
@@ -63,11 +62,11 @@ const deleteModel = async (index: number) => {
   }
 };
 
-onMounted(onServerPrefetch);
+onMounted(fetchModels);
 </script>
 
 <template>
-  <v-list class="pa-0">
+  <v-list class="pa-1">
     <!-- List of GPT Models -->
     <template v-for="(model, index) in visibleModels" :key="model.id">
       <v-hover v-slot="{ isHovering, props }">
@@ -97,9 +96,9 @@ onMounted(onServerPrefetch);
     <v-list-item v-if="models.length > 3" class="pa-0">
       <v-btn block color="primary" variant="text" @click="toggleShowMore">
         <v-icon
-          :icon="isExpanded ? 'mdi:mdi-chevron-up' : 'mdi:mdi-chevron-down'"
+          :icon="isExpandedStore.isExpanded ? 'mdi:mdi-chevron-up' : 'mdi:mdi-chevron-down'"
         ></v-icon>
-        {{ isExpanded ? "Show Less" : "Show More" }}
+        {{ isExpandedStore.isExpanded ? "Show Less" : "Show More" }}
       </v-btn>
     </v-list-item>
 

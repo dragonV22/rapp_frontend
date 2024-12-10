@@ -16,17 +16,33 @@ const route = useRoute();
 const conversation = ref(getDefaultConversationData());
 
 const modelsStore = useAssistantModelsStore();
-const models = ref(modelsStore.models || []); // Replace with your actual data fetching logic
+const models = ref<any[]>([]); // Replace with your actual data fetching logic
 const goToCreate = () => {
   router.push("/models/create");
 };
 
 const userStore = useUserStore();
 
-const { t } = useI18n()
+const { t } = useI18n();
 
 const runtimeConfig = useRuntimeConfig();
 const drawer = useDrawer();
+
+// Fetch models from the API
+const fetchModels = async () => {
+  try {
+    const { data, error } = await useGetAssistantModel();
+    if (data) {
+      models.value = data;
+    } else {
+      console.error("Error fetching models:", error);
+      alert("Failed to fetch models. Please try again.");
+    }
+  } catch (error) {
+    console.error("Error fetching models:", error);
+    alert("Failed to fetch models. Please try again.");
+  }
+};
 
 const createNewConversation = () => {
   if (route.path !== "/chat/") {
@@ -45,7 +61,9 @@ const navTitle = computed(() => {
   }
   return runtimeConfig.public.appName;
 });
+onMounted(fetchModels);
 </script>
+
 
 <template>
   <NavigationDrawer />
