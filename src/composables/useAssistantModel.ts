@@ -2,8 +2,6 @@ import type { AssistantModel } from "@/interfaces/model/assistant";
 
 import { useUserStore } from "../stores/user";
 import axios from "axios";
-
-import exp from "constants";
 import { apiUrl } from "@/lib/helper";
 
 const getAccessToken = () => {

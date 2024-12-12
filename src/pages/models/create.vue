@@ -2,12 +2,12 @@
 import { ref } from "vue";
 import { useAssistantModelsStore } from "@/stores/models";
 import { useRouter } from "vue-router";
-import type {Document} from "@/interfaces/model/document";
+import type { Document } from "@/interfaces/model/document";
 
 // Router and Store
 const router = useRouter();
 const modelsStore = useAssistantModelsStore();
-
+const { t } = useI18n();
 // Form Fields
 const name = ref("");
 const description = ref("");
@@ -28,9 +28,17 @@ const maxDescriptionLength = 200;
 const maxInstructionLength = 2000;
 
 // Model Type Options
-const modelTypeOptions = [
-  'GPT','議事録の要約', 'レシートの仕訳', '社内情報を活用した新商品の開発アイディア', '社内情報からマニュアルの作成と提案',
-];
+
+const modelTypeOptions = computed(() => {
+  const modelTypes = [
+    "gpt",
+    "summary_of_minute",
+    "accounting_receipts",
+    "new_product_ideas",
+    "proposing_manuals",
+  ];
+  return modelTypes.map((value) => t(`modelType.${value}`));
+});
 
 // Reactive data for managing alerts
 const alertMessage = ref<string | null>(null);
@@ -81,10 +89,7 @@ const uploadDocument = async () => {
 
 // Handle Form Submission
 const createModel = async () => {
-  if (
-    !name.value ||
-    !description.value || !instruction.value
-  ) {
+  if (!name.value || !description.value || !instruction.value) {
     alertMessage.value = `Please fill out all required fields.`;
     alertType.value = "warning";
     return;
@@ -100,26 +105,25 @@ const createModel = async () => {
   );
 
   try {
-    const {data, error} = await useAddAssistantModel(formData);
+    const { data, error } = await useAddAssistantModel(formData);
     console.log("DATA", data);
-    if (data){
+    if (data) {
       await modelsStore.addModel(formData); // Simulated API call in store
       alertMessage.value = `Model created successfully!`;
       alertType.value = "success";
       router.push("/models");
-    }else{
+    } else {
       console.error("Error creating model:", error);
       alertMessage.value = `Failed to create model. Please try again.`;
       alertType.value = "error";
       return;
     }
-  }catch (error){
+  } catch (error) {
     console.error("Error creating model:", error);
     alertMessage.value = `Unexpected Error. Please try again.`;
     alertType.value = "error";
     return;
   }
-
 };
 
 // Fetch documents on component mount

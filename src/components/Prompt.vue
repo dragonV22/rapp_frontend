@@ -26,7 +26,7 @@ const addPrompt = async () => {
     return;
   }
   submittingNewPrompt.value = true;
-  const { data, error } = await useAuthFetch(
+  const { data, error } = await $fetch(
     "http://localhost:8000/api/chat/prompts/",
     {
       method: "POST",
@@ -55,7 +55,7 @@ const editPrompt = (index) => {
 
 const updatePrompt = async (index) => {
   editingPrompt.value.updating = true;
-  const { data, error } = await useAuthFetch(
+  const { data, error } = await $fetch(
     `http://localhost:8000/api/chat/prompts/${editingPrompt.value.id}/`,
     {
       method: "PUT",
@@ -83,7 +83,7 @@ const cancelEditPrompt = () => {
 
 const deletePrompt = async (index) => {
   deletingPromptIndex.value = index;
-  const { data, error } = await useAuthFetch(
+  const { data, error } = await $fetch(
     `http://localhost:8000/api/chat/prompts/${prompts.value[index].id}/`,
     {
       method: "DELETE",
@@ -102,7 +102,7 @@ const deletePrompt = async (index) => {
 
 const loadPrompts = async () => {
   loadingPrompts.value = true;
-  const { data, error } = await useAuthFetch(
+  const { data, error } = await $fetch(
     "http://localhost:8000/api/chat/prompts/",
     {
       headers: {

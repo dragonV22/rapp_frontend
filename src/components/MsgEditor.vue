@@ -1,7 +1,6 @@
 <script setup>
 import { isMobile } from 'is-mobile'
-const { $i18n } = useNuxtApp()
-
+const { t } = useI18n();
 const props = defineProps({
   sendMessage: {
     type: Function,
@@ -22,7 +21,7 @@ const rows = ref(1)
 const autoGrow = ref(true)
 
 const hint = computed(() => {
-  return isMobile() ? '' : $i18n.t('pressEnterToSendYourMessageOrShiftEnterToAddANewLine')
+  return isMobile() ? '' : t('pressEnterToSendYourMessageOrShiftEnterToAddANewLine')
 })
 
 watchEffect(() => {
@@ -142,7 +141,6 @@ const docDialogCtl = ref({
         ref="textArea"
         v-model="message"
         :label="$t(getLabel())"
-        :placeholder="hint"
         :rows="rows"
         max-rows="8"
         :auto-grow="autoGrow"
