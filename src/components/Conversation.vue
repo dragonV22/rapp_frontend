@@ -4,6 +4,7 @@ import {
   fetchEventSource,
 } from "@microsoft/fetch-event-source";
 
+const route = useRoute();
 const { $i18n, $settings } = useNuxtApp();
 const runtimeConfig = useRuntimeConfig();
 const currentModel = useCurrentModel();
@@ -65,7 +66,7 @@ const abortFetch = () => {
   fetchingResponse.value = false;
 };
 const fetchReply = async (message) => {
-  ctrl = new AbortController();
+  ctrl = new AbortController();  
 
   let msg = message;
   if (Array.isArray(message)) {
@@ -97,6 +98,7 @@ const fetchReply = async (message) => {
       openaiApiKey:
         $settings.open_api_key_setting === "True" ? openaiApiKey.value : null,
       message: message,
+      assistant_model: route.params.modelId,
       conversationId: props.conversation.id,
       frugalMode: frugalMode.value,
     },

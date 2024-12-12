@@ -10,6 +10,7 @@ export const getDefaultConversationData = () => {
   return {
     id: null,
     topic: null,
+    assistant_model: null,
     messages: [],
     loadingMessages: false,
   };
@@ -27,7 +28,7 @@ export const genTitle = async (conversationId) => {
     "http://localhost:8000/api/gen_title/",
     {
       method: "POST",
-      headers: { 
+      headers: {
         accept: "application/json",
         "Content-Type": "application/json",
         Authorization: `Bearer ${getAccessToken()}`,

@@ -1,7 +1,7 @@
 <script setup>
 definePageMeta({
   middleware: ["auth"],
-  path: "/chat/:id?",
+  path: "/chat/:chatId?",
   keepalive: true,
   layout: "default",
 });
@@ -18,17 +18,23 @@ const route = useRoute();
 const conversation = ref(getDefaultConversationData());
 
 const loadConversation = async () => {
-  const { data, error } = await useLoadConversation(route.params.id);
+  const { data, error } = await useLoadConversation(route.params.chatId);
   if (!error) {
     conversation.value = Object.assign(conversation.value, data);
   }
 };
 
 const loadMessage = async () => {
-  const { data, error } = await useLoadMessage(route.params.id);
+  const { data, error } = await useLoadMessage(route.params.chatId);
   if (!error) {
     conversation.value.messages = data;
-    conversation.value.id = route.params.id;
+    conversation.value.id = route.params.chatId;
+    console.log("MODEL ID", route.params.modelId, conversation.value.assistant_model);
+    if (conversation.value.assistant_model) {
+      navigateTo(`/models/${conversation.value.assistant_model}/chat/${route.params.chatId}?`);
+    }else{
+      conversation.value.assistant_model = null;
+    }
   }
 };
 
@@ -42,11 +48,11 @@ const createNewConversation = () => {
 };
 
 onMounted(async () => {
-  if (route.params.id) {
+  if (route.params.chatId) {
     conversation.value.loadingMessages = true;
     await loadConversation();
     await loadMessage();
-    // await useLoadConversation(route.params.id)
+    // await useLoadConversation(route.params.chatId)
     conversation.value.loadingMessages = false;
   }
 });
@@ -92,7 +98,7 @@ onActivated(async () => {
   </v-app-bar>
 
   <v-main>
-    <Welcome v-if="!route.params.id && conversation.messages.length === 0" />
+    <Welcome v-if="!route.params.chatId && conversation.messages.length === 0" />
     <Conversation :conversation="conversation" />
   </v-main>
 </template>
