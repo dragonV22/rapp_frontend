@@ -28,7 +28,7 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
     // if (csrfToken?.value) {
     //     headers['X-CSRFToken'] = csrfToken.value;
     // }
-    // const response: CheckAuthResponse = await $fetch(AUTH_BASE_URL + "account/checkauth/", {
+    // const response: CheckAuthResponse = await useFetch(AUTH_BASE_URL + "account/checkauth/", {
     //     method: "GET",
     //     headers: headers,
     //     credentials: 'include',
