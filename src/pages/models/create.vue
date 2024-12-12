@@ -2,7 +2,7 @@
 import { ref } from "vue";
 import { useAssistantModelsStore } from "@/stores/models";
 import { useRouter } from "vue-router";
-import type { Document } from "@/interfaces/model/document";
+import type {Document} from "@/interfaces/model/document";
 
 // Router and Store
 const router = useRouter();
