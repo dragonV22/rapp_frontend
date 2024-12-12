@@ -270,7 +270,7 @@ const drawer = useDrawer();
             <v-list-item
               rounded="xl"
               base-color="primary"
-              :to="conversation.id ? `/chat/${conversation.id}` : '/chat/'"
+              :to="conversation.assistant_model ? `/models/${conversation.assistant_model}/chat/${conversation.id}` : `/chat/${conversation.id}`"
               v-bind="props"
             >
               <v-list-item-title>{{

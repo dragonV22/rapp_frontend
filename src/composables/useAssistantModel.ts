@@ -29,6 +29,24 @@ export const useGetAssistantModel = async () => {
   }
 };
 
+export const useLoadAssistantModel = async (modelId: string) => {
+  try {
+    const endpoint = `/api/assistant/${modelId}/`;
+    const url = apiUrl + endpoint;
+    const response = await axios.get(url, {
+      headers: {
+        accept: "application/json",
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${getAccessToken()}`,
+      },
+    });
+    return {data: response.data, error: null};
+  } catch (error) {
+    console.error(error);
+    return {data: null, error: error};
+  }
+};
+
 export const useAddAssistantModel = async (assistantModel: FormData) => {
   try {
     const endpoint = "/api/assistant/";
