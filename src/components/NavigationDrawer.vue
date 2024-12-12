@@ -240,7 +240,7 @@ const drawer = useDrawer();
       <v-list>
         <template
           v-for="(conversation, cIdx) in conversations"
-          :key="conversation.id"
+          :key="cIdx"
         >
           <v-list-item
             base-color="primary"
@@ -264,13 +264,12 @@ const drawer = useDrawer();
           <v-hover
             v-if="
               !editingConversation || editingConversation.id !== conversation.id
-            "
-            v-slot="{ isHovering, props }"
-          >
-            <v-list-item
-              rounded="xl"
-              base-color="primary"
-              :to="conversation.assistant_model ? `/models/${conversation.assistant_model}/chat/${conversation.id}` : `/chat/${conversation.id}`"
+            ">
+            <template v-slot="{ isHovering, props }">
+              <v-list-item
+                rounded="xl"
+                base-color="primary"
+                :to="conversation.assistant_model ? `/models/${conversation.assistant_model}/chat/${conversation.id}` : `/chat/${conversation.id}`"
               v-bind="props"
             >
               <v-list-item-title>{{
@@ -305,6 +304,7 @@ const drawer = useDrawer();
                 </div>
               </template>
             </v-list-item>
+          </template>
           </v-hover>
         </template>
       </v-list>
@@ -427,7 +427,6 @@ const drawer = useDrawer();
         variant="text"
         @click="snackbar = false"
         density="compact"
-        size="default"
       >
         Close
       </v-btn>

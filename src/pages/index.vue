@@ -1,7 +1,7 @@
 <script setup>
 definePageMeta({
   middleware: ["auth"],
-  path: "/chat/:chatId?",
+  path: "/:chatId?",
   keepalive: true,
   layout: "default",
 });

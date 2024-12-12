@@ -4,6 +4,8 @@ import vuetify, { transformAssetUrls } from "vite-plugin-vuetify";
 
 export default defineNuxtConfig({
   srcDir: "src/",
+  ssr:true,
+  
 
   runtimeConfig: {
     public: {
@@ -12,7 +14,7 @@ export default defineNuxtConfig({
   },
   compatibilityDate: "2024-10-17",
   devtools: {
-    enabled: false,
+    enabled: true,
   },
 
   app: {

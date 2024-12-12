@@ -282,6 +282,7 @@ onNuxtReady(() => {
                   :message-index="index"
                   :use-prompt="usePrompt"
                   :delete-message="deleteMessage"
+                  :toggle-message="toggleMessage"
                 />
               </div>
             </v-col>

@@ -1,13 +1,8 @@
 <script setup lang="ts">
-definePageMeta({
-  middleware: ["auth"],
-  keepalive: true,
-  layout: "default",
-});
 
 import { ref } from "vue";
 import { useAssistantModelsStore } from "@/stores/models";
-import { AssistantModel } from "@/types/assistantModel";
+import type { AssistantModel } from "@/interfaces/model/assistant";
 
 const { t } = useI18n();
 // Router for navigation
@@ -15,7 +10,7 @@ const router = useRouter();
 const route = useRoute();
 
 const conversation = ref(getDefaultConversationData());
-const currentModel = ref<AssistantModel>(null);
+const currentModel = ref<AssistantModel | null>(null);
 const goToCreate = () => {
   router.push("/models/create");
 };

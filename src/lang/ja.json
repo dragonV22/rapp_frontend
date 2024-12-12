@@ -117,5 +117,12 @@
   },
   "navBar": {
     "createModel": "新しいモデルを作成する"
+  },
+  "modelType": {
+    "gpt":"ChatGPT",
+    "summary_of_minute": "議事録の要約",
+    "accounting_receipts": "レシートの仕訳",
+    "new_product_ideas": "社内情報を活用した新商品の開発アイディア",
+    "proposing_manuals": "社内情報からマニュアルの作成と提案"
   }
 }

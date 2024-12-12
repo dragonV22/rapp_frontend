@@ -109,5 +109,13 @@
   },
   "navBar": {
     "createModel": "Create a New Model"
+  },
+
+  "modelType": {
+    "gpt":"ChatGPT",
+    "summary_of_minute": "Summary of minutes",
+    "accounting_receipts": "Accounting receipts",
+    "new_product_ideas": "New product development ideas using internal information",
+    "proposing_manuals": "Creating and proposing manuals from internal information"
   }
 }

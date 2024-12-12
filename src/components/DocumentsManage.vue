@@ -67,7 +67,7 @@ async function uploadFile() {
   loadingDoc.value = true;
   const base64Data = await fileToBase64(file);
   try {
-    const { data, error } = await useAuthFetch(
+    const { data, error } = await $fetch(
       "http://localhost:8000/api/chat/embedding_document/",
       {
         method: "POST",
@@ -98,7 +98,7 @@ async function uploadFile() {
 
 async function loadDocs() {
   loadingDoc.value = true;
-  const { data, error } = await useAuthFetch(
+  const { data, error } = await $fetch(
     "http://localhost:8000/api/chat/embedding_document/",
     {
       headers: {
@@ -119,7 +119,7 @@ async function deleteDocs(index_list) {
   for (let i = 0; i < index_list.length; i++) {
     let index = index_list[i];
     deletingDocIndex.value = index;
-    const { data, error } = await useAuthFetch(
+    const { data, error } = await $fetch(
       `http://localhost:8000/api/chat/embedding_document/${embeddingDocs.value[index].id}/`,
       {
         method: "DELETE",
