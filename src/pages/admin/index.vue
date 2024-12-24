@@ -3,35 +3,47 @@ import PdfLogo from "@images/pdf.png";
 import DocLogo from "@images/doc.png";
 import XlsxLogo from "@images/Xlsx.png";
 import PptxLogo from "@images/Pptx.png";
-import { documentsData } from "@/mockup/document";
 import {documentHeaders} from "@/configs/tableheaders";
-
+import type { Document } from "@/interfaces/model/document";
 import { ref, computed } from "vue";
+
+const documents = ref<Document[] | undefined>(undefined);
 // Define reactive properties
 const page = ref(1);
 const itemsPerPage = 5;
 // Computed property for page count
 const pageCount = computed(() => {
-  return Math.ceil(documentsData.length / itemsPerPage);
+  return Math.ceil((documents.value?.length || 0 )/ itemsPerPage);
 });
+
+const loadDocuments = async () => {
+  const { data, error } = await useGetDocuments();
+  if (data) {
+    documents.value = data;
+  } else {
+    console.error("Error fetching documents:", error);
+    alert("Failed to fetch documents. Please try again.");
+  }
+}
 
 const getLogo = (type: string) => {
   type = type.toUpperCase();
-  switch (type) {
-    case "PDF":
+  switch (true) {
+    case type.includes("PDF"):
       return PdfLogo;
-    case "DOC":
+    case type.includes("DOC"):
       return DocLogo;
-    case "XLSX":
+    case type.includes("XLSX"):
       return XlsxLogo;
-    case "DOCX":
+    case type.includes("DOCX"):
       return DocLogo;
-    case "PPTX":
+    case type.includes("PPTX"):
       return PptxLogo;
     default:
       return DocLogo;
   }
 };
+onMounted(loadDocuments);
 </script>
 <template>
   <v-main class="bg-grey-lighten-5">
@@ -40,7 +52,7 @@ const getLogo = (type: string) => {
       <v-data-table
         v-model:page="page"
         :headers="documentHeaders"
-        :items="documentsData"
+        :items="documents"
         :items-per-page="itemsPerPage"
         item-value="id"
         class="text-no-wrap text-h6 custom-background text-body-1 border-0"
@@ -55,6 +67,12 @@ const getLogo = (type: string) => {
             </template>
           </tr>
         </template>
+        <template #item.id="{ item }">
+          <div>{{ item.id }}</div>
+        </template>
+        <template #item.title="{ item }">
+          <div>{{ item.file_name }}</div>
+        </template>
         <template #item.type="{ item }">
           <v-card
             variant="text"
@@ -63,13 +81,13 @@ const getLogo = (type: string) => {
             class="pa-0 d-flex align-center gap-x-4"
           >
             <v-avatar>
-              <v-img :src="getLogo(item.type)" width="40" height="40"></v-img>
+              <v-img :src="getLogo(item.file_type)" width="40" height="40"></v-img>
             </v-avatar>
-            <div class="text-capitalize">{{ item.type }}</div>
+            <div class="text-capitalize">{{ item.file_type }}</div>
           </v-card>
         </template>
         <template #item.size="{ item }">
-          <div>{{ item.size }}MB</div>
+          <div>{{ item.file_size }}MB</div>
         </template>
         <template v-slot:bottom>
           <div class="text-center pt-2">

@@ -56,3 +56,4 @@ export const apiUrl = process?.env?.NUXT_PUBLIC_SITE_URL &&
       process.env.NUXT_PUBLIC_NODE_ENV.trim() === 'production'
       ? 'http://localhost:8000'
       : 'http://localhost:8000';
+
