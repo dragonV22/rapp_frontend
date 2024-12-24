@@ -5,6 +5,7 @@ import {
 } from "@microsoft/fetch-event-source";
 
 const route = useRoute();
+const { locale } = useI18n();
 const { $i18n, $settings } = useNuxtApp();
 const runtimeConfig = useRuntimeConfig();
 const currentModel = useCurrentModel();
@@ -66,7 +67,7 @@ const abortFetch = () => {
   fetchingResponse.value = false;
 };
 const fetchReply = async (message) => {
-  ctrl = new AbortController();  
+  ctrl = new AbortController();
 
   let msg = message;
   if (Array.isArray(message)) {
@@ -90,6 +91,7 @@ const fetchReply = async (message) => {
     msg.tool_args = null;
     msg.type = 110;
   }
+  console.log("SDLJFLSDJF:", locale.value);
 
   const data = Object.assign(
     {},
@@ -101,6 +103,7 @@ const fetchReply = async (message) => {
       assistant_model: route.params.modelId,
       conversationId: props.conversation.id,
       frugalMode: frugalMode.value,
+      language: locale.value,
     },
     webSearchParams
   );
